@@ -12,7 +12,7 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     // Simulate checking for existing session
@@ -20,25 +20,26 @@ export const AuthProvider = ({ children }) => {
     if (savedUser) {
       setUser(JSON.parse(savedUser))
     }
-    setLoading(false)
+    setIsLoading(false)
   }, [])
 
-  const login = async (email, password, userType = 'Adopter') => {
-    // Simulate login API call
+  const login = async (email, password, userType = 'adopter') => {
+    // Simulate login
     const userData = {
       userId: Date.now().toString(),
       email,
+      userType,
       firstName: email.split('@')[0],
       lastName: 'User',
-      userType,
-      profile: {
-        lifestyle: 'Active',
-        homeType: 'Apartment',
+      profile: userType === 'adopter' ? {
+        lifestyle: '',
+        homeType: '',
+        allergies: [],
         children: false,
         pets: [],
-        workSchedule: 'Full-time'
-      },
-      createdAt: new Date().toISOString()
+        workSchedule: '',
+        neighborhood: ''
+      } : null
     }
     
     setUser(userData)
@@ -47,7 +48,6 @@ export const AuthProvider = ({ children }) => {
   }
 
   const register = async (userData) => {
-    // Simulate registration API call
     const newUser = {
       userId: Date.now().toString(),
       ...userData,
@@ -65,18 +65,19 @@ export const AuthProvider = ({ children }) => {
   }
 
   const updateProfile = (profileData) => {
-    const updatedUser = { ...user, ...profileData }
+    const updatedUser = { ...user, profile: { ...user.profile, ...profileData } }
     setUser(updatedUser)
     localStorage.setItem('user', JSON.stringify(updatedUser))
   }
 
   const value = {
     user,
+    isLoading,
     login,
     register,
     logout,
     updateProfile,
-    loading
+    isAuthenticated: !!user
   }
 
   return (

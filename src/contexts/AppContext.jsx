@@ -12,146 +12,149 @@ export const useApp = () => {
 
 export const AppProvider = ({ children }) => {
   const [pets, setPets] = useState([])
+  const [shelters, setShelters] = useState([])
   const [applications, setApplications] = useState([])
   const [trialFosters, setTrialFosters] = useState([])
-  const [shelters, setShelters] = useState([])
 
   useEffect(() => {
     // Initialize with sample data
-    initializeSampleData()
-  }, [])
-
-  const initializeSampleData = () => {
     const samplePets = [
       {
         petId: '1',
-        shelterId: '1',
+        shelterId: 'shelter1',
         name: 'Buddy',
         species: 'Dog',
         breed: 'Golden Retriever',
         age: 3,
         gender: 'Male',
-        temperament: 'Friendly, Energetic, Loyal',
-        behaviorNotes: 'Great with children and other dogs. Loves to play fetch.',
+        temperament: ['Friendly', 'Active', 'Good with Kids'],
+        behaviorNotes: 'Loves to play fetch and is great with children. House trained and knows basic commands.',
         medicalHistory: 'Up to date on vaccinations, neutered',
-        photos: ['https://images.unsplash.com/photo-1552053831-71594a27632d?w=400'],
+        photos: ['/api/placeholder/400/300'],
         videos: [],
-        compatibilityScore: 95,
+        compatibilityScore: 0.95,
         availabilityStatus: 'Available',
-        createdAt: new Date().toISOString()
+        shelterName: 'Happy Paws Rescue',
+        location: 'San Francisco, CA'
       },
       {
         petId: '2',
-        shelterId: '1',
-        name: 'Whiskers',
+        shelterId: 'shelter1',
+        name: 'Luna',
         species: 'Cat',
-        breed: 'Domestic Shorthair',
+        breed: 'Persian',
         age: 2,
         gender: 'Female',
-        temperament: 'Calm, Affectionate, Independent',
-        behaviorNotes: 'Prefers quiet environments. Loves to cuddle.',
-        medicalHistory: 'Spayed, vaccinated, microchipped',
-        photos: ['https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400'],
+        temperament: ['Calm', 'Affectionate', 'Indoor Cat'],
+        behaviorNotes: 'Very gentle and loves to cuddle. Prefers quiet environments.',
+        medicalHistory: 'Up to date on vaccinations, spayed',
+        photos: ['/api/placeholder/400/300'],
         videos: [],
-        compatibilityScore: 88,
+        compatibilityScore: 0.88,
         availabilityStatus: 'Available',
-        createdAt: new Date().toISOString()
+        shelterName: 'Feline Friends Sanctuary',
+        location: 'Berkeley, CA'
       },
       {
         petId: '3',
-        shelterId: '2',
+        shelterId: 'shelter2',
         name: 'Max',
         species: 'Dog',
-        breed: 'Labrador Mix',
+        breed: 'German Shepherd Mix',
         age: 5,
         gender: 'Male',
-        temperament: 'Gentle, Patient, Protective',
-        behaviorNotes: 'Excellent with children. House trained.',
-        medicalHistory: 'Recent dental cleaning, all vaccinations current',
-        photos: ['https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'],
+        temperament: ['Loyal', 'Protective', 'Intelligent'],
+        behaviorNotes: 'Well-trained and protective. Best suited for experienced dog owners.',
+        medicalHistory: 'Recent dental cleaning, neutered, all vaccinations current',
+        photos: ['/api/placeholder/400/300'],
         videos: [],
-        compatibilityScore: 92,
+        compatibilityScore: 0.82,
         availabilityStatus: 'Available',
-        createdAt: new Date().toISOString()
+        shelterName: 'Bay Area Animal Shelter',
+        location: 'Oakland, CA'
       }
     ]
 
     const sampleShelters = [
       {
-        shelterId: '1',
+        shelterId: 'shelter1',
         name: 'Happy Paws Rescue',
-        address: '123 Main St, Anytown, USA',
+        address: '123 Pet Street, San Francisco, CA 94102',
         contactEmail: 'info@happypaws.org',
-        contactPhone: '(555) 123-4567',
-        website: 'https://happypaws.org',
-        description: 'Dedicated to finding loving homes for abandoned pets.',
-        mission: 'Every pet deserves a loving home.',
-        subscriptionTier: 'Pro',
-        createdAt: new Date().toISOString()
+        contactPhone: '(415) 555-0123',
+        website: 'www.happypaws.org',
+        description: 'Dedicated to finding loving homes for abandoned pets',
+        subscriptionTier: 'Pro'
       },
       {
-        shelterId: '2',
-        name: 'City Animal Shelter',
-        address: '456 Oak Ave, Downtown, USA',
-        contactEmail: 'contact@cityanimals.gov',
-        contactPhone: '(555) 987-6543',
-        website: 'https://cityanimals.gov',
-        description: 'Municipal animal shelter serving the community.',
-        mission: 'Protecting and caring for our community\'s animals.',
-        subscriptionTier: 'Enterprise',
-        createdAt: new Date().toISOString()
+        shelterId: 'shelter2',
+        name: 'Bay Area Animal Shelter',
+        address: '456 Animal Ave, Oakland, CA 94601',
+        contactEmail: 'contact@bayareaanimals.org',
+        contactPhone: '(510) 555-0456',
+        website: 'www.bayareaanimals.org',
+        description: 'Serving the Bay Area community for over 20 years',
+        subscriptionTier: 'Enterprise'
       }
     ]
 
     setPets(samplePets)
     setShelters(sampleShelters)
-  }
+  }, [])
 
-  const calculateCompatibility = (userProfile, pet) => {
-    // Simple AI matching algorithm simulation
-    let score = 70 // Base score
+  const calculateCompatibilityScore = (adopter, pet) => {
+    // Simple compatibility algorithm
+    let score = 0.5 // Base score
 
-    // Lifestyle compatibility
-    if (userProfile.lifestyle === 'Active' && pet.temperament.includes('Energetic')) {
-      score += 15
-    }
-    if (userProfile.lifestyle === 'Calm' && pet.temperament.includes('Calm')) {
-      score += 15
+    // Activity level matching
+    if (adopter.lifestyle === 'active' && pet.temperament.includes('Active')) {
+      score += 0.3
+    } else if (adopter.lifestyle === 'calm' && pet.temperament.includes('Calm')) {
+      score += 0.3
     }
 
-    // Home type compatibility
-    if (userProfile.homeType === 'House' && pet.species === 'Dog') {
-      score += 10
-    }
-    if (userProfile.homeType === 'Apartment' && pet.species === 'Cat') {
-      score += 10
+    // Home type matching
+    if (adopter.homeType === 'house' && pet.species === 'Dog') {
+      score += 0.1
+    } else if (adopter.homeType === 'apartment' && pet.species === 'Cat') {
+      score += 0.1
     }
 
     // Children compatibility
-    if (userProfile.children && pet.behaviorNotes.includes('children')) {
-      score += 10
+    if (adopter.children && pet.temperament.includes('Good with Kids')) {
+      score += 0.1
     }
 
-    return Math.min(score, 100)
+    return Math.min(score, 1.0)
   }
 
-  const applyForPet = (userId, petId) => {
-    const newApplication = {
+  const submitApplication = (petId, adopter) => {
+    const application = {
       applicationId: Date.now().toString(),
-      userId,
+      userId: adopter.userId,
       petId,
       applicationDate: new Date().toISOString(),
       status: 'Submitted',
       notes: '',
       createdAt: new Date().toISOString()
     }
+    
+    setApplications(prev => [...prev, application])
+    return application
+  }
 
-    setApplications(prev => [...prev, newApplication])
-    return newApplication
+  const updateApplicationStatus = (applicationId, status, notes = '') => {
+    setApplications(prev => 
+      prev.map(app => 
+        app.applicationId === applicationId 
+          ? { ...app, status, notes, updatedAt: new Date().toISOString() }
+          : app
+      )
+    )
   }
 
   const requestTrialFoster = (applicationId, startDate, endDate) => {
-    const newTrialFoster = {
+    const trialFoster = {
       trialFosterId: Date.now().toString(),
       applicationId,
       startDate,
@@ -160,22 +163,20 @@ export const AppProvider = ({ children }) => {
       notes: '',
       createdAt: new Date().toISOString()
     }
-
-    setTrialFosters(prev => [...prev, newTrialFoster])
-    return newTrialFoster
+    
+    setTrialFosters(prev => [...prev, trialFoster])
+    return trialFoster
   }
 
   const value = {
     pets,
-    setPets,
-    applications,
-    setApplications,
-    trialFosters,
-    setTrialFosters,
     shelters,
-    setShelters,
-    calculateCompatibility,
-    applyForPet,
+    applications,
+    trialFosters,
+    setPets,
+    calculateCompatibilityScore,
+    submitApplication,
+    updateApplicationStatus,
     requestTrialFoster
   }
 

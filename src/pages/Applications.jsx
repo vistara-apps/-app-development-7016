@@ -2,234 +2,208 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useApp } from '../contexts/AppContext'
-import { Calendar, Clock, CheckCircle, XCircle, Eye, MessageSquare } from 'lucide-react'
+import { Eye, Clock, CheckCircle, XCircle, Calendar, Video } from 'lucide-react'
 
 const Applications = () => {
-  const { user } = useAuth()
-  const { pets, applications } = useApp()
-  const [filter, setFilter] = useState('all')
+  const { user, isAuthenticated } = useAuth()
+  const { applications, pets, trialFosters } = useApp()
+  const [activeTab, setActiveTab] = useState('all')
 
-  // Get user's applications
-  const userApplications = applications.filter(app => app.userId === user?.userId)
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-bg py-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <h1 className="text-2xl font-semibold text-text mb-4">Sign In Required</h1>
+          <p className="text-muted">Please sign in to view your applications.</p>
+        </div>
+      </div>
+    )
+  }
 
-  // Filter applications
-  const filteredApplications = userApplications.filter(app => {
-    if (filter === 'all') return true
-    return app.status.toLowerCase() === filter
-  })
+  const userApplications = applications.filter(app => app.userId === user.userId)
+  
+  const getApplicationsByStatus = (status) => {
+    if (status === 'all') return userApplications
+    return userApplications.filter(app => app.status.toLowerCase() === status.toLowerCase())
+  }
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case 'Approved':
-        return <CheckCircle className="h-5 w-5 text-green-600" />
-      case 'Rejected':
-        return <XCircle className="h-5 w-5 text-red-600" />
-      case 'Reviewed':
-        return <Eye className="h-5 w-5 text-blue-600" />
-      default:
-        return <Clock className="h-5 w-5 text-yellow-600" />
+      case 'Submitted': return <Clock className="h-4 w-4" />
+      case 'Approved': return <CheckCircle className="h-4 w-4" />
+      case 'Rejected': return <XCircle className="h-4 w-4" />
+      default: return <Clock className="h-4 w-4" />
     }
   }
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Approved':
-        return 'bg-green-100 text-green-700 border-green-200'
-      case 'Rejected':
-        return 'bg-red-100 text-red-700 border-red-200'
-      case 'Reviewed':
-        return 'bg-blue-100 text-blue-700 border-blue-200'
-      default:
-        return 'bg-yellow-100 text-yellow-700 border-yellow-200'
+      case 'Submitted': return 'bg-blue-100 text-blue-800'
+      case 'Reviewed': return 'bg-yellow-100 text-yellow-800'
+      case 'Approved': return 'bg-green-100 text-green-800'
+      case 'Rejected': return 'bg-red-100 text-red-800'
+      default: return 'bg-gray-100 text-gray-800'
     }
   }
 
-  const stats = [
-    {
-      label: 'Total Applications',
-      value: userApplications.length,
-      color: 'text-primary'
-    },
-    {
-      label: 'Pending',
-      value: userApplications.filter(app => app.status === 'Submitted' || app.status === 'Pending').length,
-      color: 'text-yellow-600'
-    },
-    {
-      label: 'Approved',
-      value: userApplications.filter(app => app.status === 'Approved').length,
-      color: 'text-green-600'
-    },
-    {
-      label: 'Under Review',
-      value: userApplications.filter(app => app.status === 'Reviewed').length,
-      color: 'text-blue-600'
-    }
+  const tabs = [
+    { id: 'all', label: 'All Applications', count: userApplications.length },
+    { id: 'submitted', label: 'Pending', count: getApplicationsByStatus('submitted').length },
+    { id: 'approved', label: 'Approved', count: getApplicationsByStatus('approved').length },
+    { id: 'rejected', label: 'Rejected', count: getApplicationsByStatus('rejected').length }
   ]
 
+  const filteredApplications = getApplicationsByStatus(activeTab)
+
   return (
-    <div className="min-h-screen bg-background py-8">
-      <div className="max-w-6xl mx-auto px-4 md:px-6">
+    <div className="min-h-screen bg-bg py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            My Applications
-          </h1>
-          <p className="text-muted-foreground">
-            Track the status of your pet adoption applications
+          <h1 className="text-3xl font-semibold text-text mb-4">My Applications</h1>
+          <p className="text-muted">
+            Track the status of your pet adoption applications and manage your adoptions.
           </p>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          {stats.map((stat, index) => (
-            <div key={index} className="card p-6">
-              <div className="text-center">
-                <p className={`text-2xl font-bold ${stat.color} mb-1`}>
-                  {stat.value}
-                </p>
-                <p className="text-sm text-muted-foreground">{stat.label}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        {/* Tabs */}
+        <div className="card mb-6">
+          <div className="border-b border-gray-100">
+            <nav className="flex overflow-x-auto">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-6 py-4 text-sm font-medium border-b-2 whitespace-nowrap transition-colors duration-150 ${
+                    activeTab === tab.id
+                      ? 'border-primary text-primary'
+                      : 'border-transparent text-muted hover:text-text'
+                  }`}
+                >
+                  {tab.label}
+                  {tab.count > 0 && (
+                    <span className="ml-2 px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs">
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </nav>
+          </div>
 
-        {/* Filter Tabs */}
-        <div className="card p-1 mb-6 inline-flex">
-          {[
-            { key: 'all', label: 'All' },
-            { key: 'submitted', label: 'Pending' },
-            { key: 'reviewed', label: 'Reviewed' },
-            { key: 'approved', label: 'Approved' },
-            { key: 'rejected', label: 'Rejected' }
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setFilter(tab.key)}
-              className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
-                filter === tab.key
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+          <div className="p-6">
+            {filteredApplications.length > 0 ? (
+              <div className="space-y-4">
+                {filteredApplications.map((application) => {
+                  const pet = pets.find(p => p.petId === application.petId)
+                  const relatedTrialFoster = trialFosters.find(tf => tf.applicationId === application.applicationId)
+                  
+                  if (!pet) return null
 
-        {/* Applications List */}
-        {filteredApplications.length > 0 ? (
-          <div className="space-y-4">
-            {filteredApplications.map(application => {
-              const pet = pets.find(p => p.petId === application.petId)
-              if (!pet) return null
+                  return (
+                    <div key={application.applicationId} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow duration-200">
+                      <div className="flex flex-col md:flex-row md:items-center gap-4">
+                        {/* Pet Image */}
+                        <div className="flex-shrink-0">
+                          <img
+                            src={pet.photos[0] || '/api/placeholder/120/120'}
+                            alt={pet.name}
+                            className="w-20 h-20 md:w-24 md:h-24 rounded-lg object-cover"
+                          />
+                        </div>
 
-              return (
-                <div key={application.applicationId} className="card p-6">
-                  <div className="flex flex-col md:flex-row md:items-center gap-6">
-                    {/* Pet Image and Basic Info */}
-                    <div className="flex items-center gap-4">
-                      <img
-                        src={pet.photos[0]}
-                        alt={pet.name}
-                        className="w-20 h-20 rounded-lg object-cover"
-                      />
-                      <div>
-                        <h3 className="text-lg font-semibold text-foreground">{pet.name}</h3>
-                        <p className="text-muted-foreground">{pet.breed} • {pet.gender}</p>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                          <Calendar className="h-4 w-4" />
-                          Applied {new Date(application.applicationDate).toLocaleDateString()}
+                        {/* Application Info */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between mb-2">
+                            <h3 className="text-lg font-semibold text-text truncate">{pet.name}</h3>
+                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(application.status)}`}>
+                              {getStatusIcon(application.status)}
+                              <span className="ml-1">{application.status}</span>
+                            </span>
+                          </div>
+                          
+                          <p className="text-muted text-sm mb-2">
+                            {pet.breed} • {pet.gender} • {pet.age} years old
+                          </p>
+                          
+                          <p className="text-muted text-sm mb-3">
+                            Applied on {new Date(application.applicationDate).toLocaleDateString()}
+                          </p>
+
+                          {/* Trial Foster Info */}
+                          {relatedTrialFoster && (
+                            <div className="bg-accent/10 border border-accent/20 rounded-lg p-3 mb-3">
+                              <div className="flex items-center mb-1">
+                                <Calendar className="h-4 w-4 text-accent mr-2" />
+                                <span className="text-sm font-medium text-accent">Trial Foster Period</span>
+                              </div>
+                              <p className="text-sm text-muted">
+                                {new Date(relatedTrialFoster.startDate).toLocaleDateString()} - {new Date(relatedTrialFoster.endDate).toLocaleDateString()}
+                              </p>
+                              <span className={`inline-block mt-1 px-2 py-1 rounded text-xs font-medium ${
+                                relatedTrialFoster.status === 'Active' ? 'bg-green-100 text-green-800' :
+                                relatedTrialFoster.status === 'Scheduled' ? 'bg-blue-100 text-blue-800' :
+                                'bg-gray-100 text-gray-800'
+                              }`}>
+                                {relatedTrialFoster.status}
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Action Buttons */}
+                          <div className="flex flex-wrap gap-2">
+                            <Link
+                              to={`/pet/${pet.petId}`}
+                              className="inline-flex items-center px-3 py-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors duration-150"
+                            >
+                              <Eye className="h-4 w-4 mr-1" />
+                              View Pet
+                            </Link>
+                            
+                            {application.status === 'Approved' && (
+                              <button className="inline-flex items-center px-3 py-2 text-sm font-medium text-accent hover:text-accent/80 transition-colors duration-150">
+                                <Video className="h-4 w-4 mr-1" />
+                                Schedule Meetup
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Status and Actions */}
-                    <div className="flex-1 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        {getStatusIcon(application.status)}
-                        <span className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(application.status)}`}>
-                          {application.status}
-                        </span>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <Link
-                          to={`/pets/${pet.petId}`}
-                          className="btn-outline btn-sm"
-                        >
-                          View Pet
-                        </Link>
-                        
-                        {application.status === 'Approved' && (
-                          <>
-                            <Link
-                              to={`/meetup/${pet.petId}`}
-                              className="btn-primary btn-sm"
-                            >
-                              Schedule Meetup
-                            </Link>
-                            <Link
-                              to={`/trial-foster/${pet.petId}`}
-                              className="btn-secondary btn-sm"
-                            >
-                              Trial Foster
-                            </Link>
-                          </>
-                        )}
-                        
-                        <button className="btn-outline btn-sm">
-                          <MessageSquare className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Additional Details */}
-                  {application.notes && (
-                    <div className="mt-4 pt-4 border-t border-border">
-                      <p className="text-sm text-muted-foreground">
-                        <strong>Notes:</strong> {application.notes}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Timeline */}
-                  <div className="mt-4 pt-4 border-t border-border">
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-primary rounded-full"></div>
-                        <span>Submitted: {new Date(application.applicationDate).toLocaleDateString()}</span>
-                      </div>
-                      {application.status !== 'Submitted' && (
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                          <span>Updated: {new Date(application.updatedAt).toLocaleDateString()}</span>
+                      {/* Application Notes */}
+                      {application.notes && (
+                        <div className="mt-4 pt-4 border-t border-gray-100">
+                          <h4 className="text-sm font-medium text-text mb-2">Shelter Notes:</h4>
+                          <p className="text-sm text-muted">{application.notes}</p>
                         </div>
                       )}
                     </div>
-                  </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="text-center py-12">
+                <div className="mb-4">
+                  <Clock className="h-12 w-12 text-muted mx-auto" />
                 </div>
-              )
-            })}
+                <h3 className="text-lg font-medium text-text mb-2">
+                  {activeTab === 'all' ? 'No Applications Yet' : `No ${activeTab} Applications`}
+                </h3>
+                <p className="text-muted mb-4">
+                  {activeTab === 'all' 
+                    ? "You haven't applied for any pets yet. Start browsing to find your perfect companion!"
+                    : `You don't have any ${activeTab} applications at the moment.`
+                  }
+                </p>
+                {activeTab === 'all' && (
+                  <Link to="/browse" className="btn-primary">
+                    Browse Available Pets
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="card p-8 text-center">
-            <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-foreground mb-2">
-              {filter === 'all' ? 'No applications yet' : `No ${filter} applications`}
-            </h3>
-            <p className="text-muted-foreground mb-4">
-              {filter === 'all' 
-                ? "You haven't applied for any pets yet. Start browsing to find your perfect companion!"
-                : `You don't have any ${filter} applications at the moment.`
-              }
-            </p>
-            <Link to="/pets" className="btn-primary">
-              Browse Pets
-            </Link>
-          </div>
-        )}
+        </div>
       </div>
     </div>
   )
